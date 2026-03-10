@@ -1,0 +1,5 @@
+# New enum values are additive but may break strict generated clients — warn only
+response-property-enum-value-added
+request-parameter-enum-value-added
+# Sunset header parse errors are noise in early-stage specs
+api-path-sunset-parse

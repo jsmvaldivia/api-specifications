@@ -1,0 +1,88 @@
+name: Breaking Change Detection
+
+on:
+  pull_request:
+    paths:
+      - 'specs/**'
+      - 'shared/**'
+      - 'registry.yaml'
+      - 'tools/breaking-change-detector/**'
+      - '.oasdiff-warn-ignore'
+      - '.github/workflows/breaking-changes.yml'
+
+jobs:
+  detect:
+    name: Detect breaking changes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch full history for git diff
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Install oasdiff
+        run: go install github.com/tufin/oasdiff@latest
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'tools/breaking-change-detector/package-lock.json'
+
+      - name: Install dependencies
+        run: |
+          cd tools/breaking-change-detector
+          npm ci
+
+      - name: Run breaking change detection
+        id: detect
+        run: |
+          cd tools/breaking-change-detector
+          npm run detect
+        env:
+          BASE_BRANCH: origin/${{ github.base_ref }}
+        continue-on-error: true
+
+      - name: Check for override label
+        if: steps.detect.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.pull_request.labels.map(l => l.name);
+            const overrideLabel = 'breaking-change-approved';
+
+            if (labels.includes(overrideLabel)) {
+              console.log(`✅ Override label '${overrideLabel}' found - breaking changes approved`);
+              return;
+            }
+
+            console.log('❌ Breaking changes detected and no override label found');
+            console.log(`   Add the '${overrideLabel}' label and request API Guild review to proceed`);
+
+            core.setFailed('Breaking changes require approval');
+
+      - name: Comment on PR
+        if: steps.detect.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.pull_request.labels.map(l => l.name);
+            const hasOverride = labels.includes('breaking-change-approved');
+
+            const body = hasOverride
+              ? '⚠️ **Breaking changes detected** but override label is present.\n\nAPI Guild review is required.'
+              : '❌ **Breaking changes detected**\n\nThis PR introduces breaking changes. To proceed:\n\n1. Add the `breaking-change-approved` label\n2. Request review from API Guild (@org/api-guild)\n3. Notify affected consumer teams (see registry.yaml)\n\nOr create a new version (v2) instead of modifying the existing spec.';
+
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: body
+            });

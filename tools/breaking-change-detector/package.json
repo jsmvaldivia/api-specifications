@@ -1,0 +1,16 @@
+{
+  "name": "api-breaking-change-detector",
+  "version": "1.0.0",
+  "description": "Detects breaking changes in OpenAPI specs with shared model impact analysis",
+  "type": "module",
+  "scripts": {
+    "detect": "node src/detect.js",
+    "validate-registry": "node src/validate-registry.js"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

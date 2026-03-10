@@ -1,0 +1,22 @@
+# CODEOWNERS — GitHub auto-assigns reviewers based on path
+
+# Registry and governance — always requires API Guild
+registry.yaml                   @org/api-guild @org/platform-team
+.spectral.yaml                  @org/api-guild
+.oasdiff.yaml                   @org/api-guild
+.oasdiff-warn-ignore            @org/api-guild
+redocly.yaml                    @org/api-guild
+
+# Shared models — Platform team owns + API Guild for any change
+shared/models/                  @org/platform-team @org/api-guild
+
+# Service specs — add a specific entry per team below, e.g.:
+#   specs/orders/               @org/commerce-team
+#   specs/payments/             @org/fintech-team
+# Fallback: unowned specs require API Guild review
+specs/                          @org/api-guild
+
+# Tooling
+tools/                          @org/platform-team
+.github/                        @org/platform-team
+Makefile                        @org/platform-team

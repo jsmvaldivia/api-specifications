@@ -1,0 +1,125 @@
+# API Registry — Single Source of Truth
+# Add every spec and shared model here.
+# The CI pipeline reads this to resolve impact when shared models change.
+#
+# discovery_status values (for imported specs):
+#   unverified — consumers not yet researched
+#   partial    — some consumers found, investigation ongoing
+#   complete   — all consumers identified via logs, codebase search, and team confirmation
+#
+# For new specs (created from scratch), omit discovery_status or set to complete.
+
+version: "1.0"
+
+shared_models:
+  error:
+    path: shared/models/error.yaml
+    description: RFC 7807 error envelope — used by all services
+    stability: stable
+    owners:
+      - team: platform
+        slack: "#platform-team"
+    consumers: []   # populate as services are added
+
+  money:
+    path: shared/models/money.yaml
+    description: Monetary amount with ISO 4217 currency
+    stability: stable
+    owners:
+      - team: platform
+        slack: "#platform-team"
+    consumers: []
+
+  address:
+    path: shared/models/address.yaml
+    description: Postal address
+    stability: stable
+    owners:
+      - team: platform
+        slack: "#platform-team"
+    consumers: []
+
+  pagination:
+    path: shared/models/pagination.yaml
+    description: Cursor-based pagination envelope
+    stability: stable
+    owners:
+      - team: platform
+        slack: "#platform-team"
+    consumers: []
+
+# ── Spec entry shapes ────────────────────────────────────────────────────────
+#
+# New spec (created from scratch):
+#
+#   orders:
+#     path: specs/orders/v1/openapi.yaml
+#     service: orders-service
+#     stability: experimental
+#     visibility: internal
+#     owners:
+#       - team: commerce
+#         slack: "#commerce-team"
+#         github_team: org/commerce-team
+#     consumers: []
+#     versions:
+#       active: [v1]
+#       deprecated: []
+#       sunset: {}
+#
+# Imported spec (existing production API):
+#
+#   payments:
+#     path: specs/payments/v1/openapi.yaml
+#     service: payments-service
+#     stability: experimental        # always start here for imports
+#     visibility: public
+#     discovery_status: partial      # unverified | partial | complete
+#     owners:
+#       - team: fintech
+#         slack: "#fintech-team"
+#         github_team: org/fintech-team
+#     consumers:
+#       - service: orders-service
+#         team: commerce
+#         slack: "#commerce-team"
+#         github_team: org/commerce-team
+#         criticality: high
+#         verified: true             # confirmed via codebase search
+#       - service: unknown-mobile-app
+#         team: unknown
+#         slack: ""
+#         criticality: high
+#         verified: false            # found in API gateway logs, not yet identified
+#     versions:
+#       active: [v1]
+#       deprecated: []
+#       sunset: {}
+
+specs: {}
+
+governance:
+  breaking_change:
+    required_approvers:
+      - role: api_guild
+        github_team: org/api-guild
+        min_approvals: 1
+      - role: spec_owner
+        min_approvals: 1
+    override_labels:
+      - breaking-change-approved
+    exempt_stability:
+      - experimental
+
+  deprecation:
+    min_notice_days:
+      stable: 90
+      beta: 30
+      experimental: 0
+
+  notifications:
+    channels:
+      breaking_change: "#api-breaking-changes"
+      deprecation: "#api-deprecations"
+      new_spec: "#api-new"
+    open_consumer_issues: true

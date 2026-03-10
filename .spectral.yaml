@@ -1,0 +1,57 @@
+extends:
+  - spectral:oas
+
+rules:
+  has-x-stability:
+    description: Every spec must declare x-stability
+    message: "info must have x-stability: stable | beta | experimental"
+    severity: error
+    given: "$.info"
+    then:
+      field: x-stability
+      function: enumeration
+      functionOptions:
+        values: [stable, beta, experimental]
+
+  has-x-visibility:
+    description: Every spec must declare x-visibility
+    message: "info must have x-visibility: public | internal | partner"
+    severity: error
+    given: "$.info"
+    then:
+      field: x-visibility
+      function: enumeration
+      functionOptions:
+        values: [public, internal, partner]
+
+  has-contact:
+    description: Every spec must have a contact for ownership
+    severity: error
+    given: "$.info"
+    then:
+      field: contact
+      function: truthy
+
+  operation-id-required:
+    description: All operations must have an operationId
+    severity: error
+    given: "$.paths.*[get,post,put,patch,delete]"
+    then:
+      field: operationId
+      function: truthy
+
+  operation-summary-required:
+    description: All operations must have a summary
+    severity: error
+    given: "$.paths.*[get,post,put,patch,delete]"
+    then:
+      field: summary
+      function: truthy
+
+  error-response-uses-problem-json:
+    description: Error responses must use application/problem+json (RFC 7807)
+    severity: error
+    given: "$.paths.*.*.responses[400,401,403,404,409,422,500]"
+    then:
+      field: "content.application/problem+json"
+      function: truthy

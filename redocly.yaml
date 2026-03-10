@@ -1,0 +1,33 @@
+# Redocly CLI configuration
+# Docs: https://redocly.com/docs/cli/configuration/
+#
+# Add entries under `apis` as services are onboarded, e.g.:
+#   apis:
+#     orders-v1:
+#       root: specs/orders/v1/openapi.yaml
+#     payments-v1:
+#       root: specs/payments/v1/openapi.yaml
+
+apis: {}
+
+extends:
+  - recommended
+
+rules:
+  # Required metadata
+  info-contact: error
+  info-license: off
+
+  # Operations
+  operation-operationId: error
+  operation-summary: error
+  operation-operationId-unique: error
+
+  # Tags
+  operation-tag-defined: warn
+
+  # Responses
+  no-invalid-media-type-examples: warn
+
+  # Schemas
+  no-undefined-refs: error

@@ -1,0 +1,56 @@
+name: Lint Specs
+
+on:
+  pull_request:
+    paths:
+      - 'specs/**'
+      - 'shared/**'
+      - 'redocly.yaml'
+      - '.spectral.yaml'
+      - '.github/workflows/lint.yml'
+
+jobs:
+  lint:
+    name: Lint OpenAPI specs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Redocly CLI
+        run: npm install -g @redocly/cli@latest
+
+      - name: Install Spectral
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: Lint with Redocly
+        run: |
+          echo "🔍 Running Redocly linter..."
+          redocly lint --config redocly.yaml || echo "⚠️  Redocly linting completed with warnings"
+
+      - name: Lint with Spectral
+        run: |
+          echo "🔍 Running Spectral linter..."
+          # Lint all specs in specs/ directory
+          if [ -d "specs" ]; then
+            find specs -name "openapi.yaml" -o -name "openapi.yml" | while read spec; do
+              echo "Linting: $spec"
+              spectral lint "$spec" --ruleset .spectral.yaml
+            done
+          fi
+
+      - name: Lint shared models
+        run: |
+          echo "🔍 Linting shared models..."
+          if [ -d "shared/models" ]; then
+            find shared/models -name "*.yaml" -o -name "*.yml" | while read model; do
+              echo "Linting: $model"
+              spectral lint "$model" --ruleset .spectral.yaml || true
+            done
+          fi

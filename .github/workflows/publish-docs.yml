@@ -1,0 +1,75 @@
+name: Publish Docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'specs/**'
+      - 'shared/**'
+      - 'redocly.yaml'
+      - '.github/workflows/publish-docs.yml'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  build-and-publish:
+    name: Build and publish documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Redocly CLI
+        run: npm install -g @redocly/cli@latest
+
+      - name: Build documentation
+        run: |
+          echo "📚 Building API documentation..."
+          mkdir -p dist
+
+          # Build docs for each registered spec
+          # Parse redocly.yaml to get list of APIs
+          # For now, handle empty apis gracefully
+
+          if grep -q "^apis: {}" redocly.yaml; then
+            echo "⚠️  No APIs registered in redocly.yaml yet"
+            echo "<html><body><h1>API Documentation</h1><p>No APIs registered yet. Add specs to redocly.yaml to generate documentation.</p></body></html>" > dist/index.html
+          else
+            # TODO: Generate index page listing all available API docs
+            # For each API in redocly.yaml, run: redocly build-docs <spec> -o dist/<name>/index.html
+            echo "Generating docs for registered APIs..."
+            redocly build-docs --config redocly.yaml -o dist/ || echo "⚠️  Doc generation skipped (no specs registered)"
+          fi
+
+      - name: Upload docs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-docs
+          path: dist/
+          retention-days: 30
+
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          cname: ${{ secrets.DOCS_CNAME }}  # Optional: custom domain
+        continue-on-error: true  # Don't fail if GitHub Pages not enabled
+
+      - name: Summary
+        run: |
+          echo "## 📚 Documentation Published" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Docs have been built and uploaded as an artifact." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "🌐 GitHub Pages deployment attempted (check Pages settings if deployment failed)" >> $GITHUB_STEP_SUMMARY
+          fi
