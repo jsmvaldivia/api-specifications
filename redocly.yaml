@@ -8,7 +8,9 @@
 #     payments-v1:
 #       root: specs/payments/v1/openapi.yaml
 
-apis: {}
+apis:
+  moneytrak-v1:
+    root: specs/moneytrak/v1/openapi.yaml
 
 extends:
   - recommended

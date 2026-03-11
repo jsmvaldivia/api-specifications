@@ -11,42 +11,7 @@
 
 version: "1.0"
 
-shared_models:
-  error:
-    path: shared/models/error.yaml
-    description: RFC 7807 error envelope — used by all services
-    stability: stable
-    owners:
-      - team: platform
-        slack: "#platform-team"
-    consumers: []   # populate as services are added
-
-  money:
-    path: shared/models/money.yaml
-    description: Monetary amount with ISO 4217 currency
-    stability: stable
-    owners:
-      - team: platform
-        slack: "#platform-team"
-    consumers: []
-
-  address:
-    path: shared/models/address.yaml
-    description: Postal address
-    stability: stable
-    owners:
-      - team: platform
-        slack: "#platform-team"
-    consumers: []
-
-  pagination:
-    path: shared/models/pagination.yaml
-    description: Cursor-based pagination envelope
-    stability: stable
-    owners:
-      - team: platform
-        slack: "#platform-team"
-    consumers: []
+shared_models: {}
 
 # ── Spec entry shapes ────────────────────────────────────────────────────────
 #
@@ -96,7 +61,22 @@ shared_models:
 #       deprecated: []
 #       sunset: {}
 
-specs: {}
+specs:
+  moneytrak:
+    path: specs/moneytrak/v1/openapi.yaml
+    service: moneytrak-service
+    stability: experimental        # imported spec - always start here
+    visibility: internal
+    discovery_status: unverified   # consumers not yet researched
+    owners:
+      - team: backend
+        slack: "#backend-team"
+        github_team: org/backend-team
+    consumers: []
+    versions:
+      active: [v1]
+      deprecated: []
+      sunset: {}
 
 governance:
   breaking_change:
